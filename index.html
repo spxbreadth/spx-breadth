@@ -142,7 +142,7 @@ document.querySelector('#join').onsubmit=async e=>{
 </script>
 
 
-<div class="cards"><section style="margin:0"><header><h2>站上 MA20 的股票占比</h2><small id="coverage"></small></header><div id="bars"></div></section><article id="score"></article></div>
+<div class="cards"><article id="score"></article><section style="margin:0"><header><h2>站上 MA20 的股票占比</h2><small id="coverage"></small></header><div id="bars"></div></section></div>
 <div class="board"><section id="trend"><header><h2>市场趋势</h2><div id="ranges"></div></header><div style="position:relative"><canvas id="plot"></canvas><aside id="tip" hidden></aside></div><canvas id="brush"></canvas><header><small id="span"></small><small>滚轮缩放 · 长按平移 · 点击锁定日期</small></header></section>
 <section id="detail"><header><h2>宽度表　<small id="count"></small></h2><div><button id="filter">宽度 &lt; 200</button> </div></header><div class="scroll"><table><thead></thead><tbody></tbody></table></div></section>
 </div><section id="subscribe" style="text-align:center;scroll-margin-top:16px">
@@ -186,8 +186,8 @@ function summary(j){
  const best=sectorLabel(a.indexOf(Math.max(...a))),worst=sectorLabel(a.indexOf(Math.min(...a)))
  const state=v>700?'广泛参与':v<400?'疲弱':'中性'
  const tone=v>700?'#00836b':v<400?'#c43f34':'#996008'
- $('#score').innerHTML=`<header><h2>行业宽度</h2></header>
- <div class="meter"><svg viewBox="0 0 300 155" role="img" aria-label="行业宽度 ${v} / 1100，${state}">
+ $('#score').innerHTML=`<header><h2>宽度值</h2></header>
+ <div class="meter"><svg viewBox="0 0 300 155" role="img" aria-label="宽度值 ${v} / 1100，${state}">
  ${arcs}${ticks}
  <path id="needle" transform="rotate(${v*180/1100} 150 140)" d="M38 140 L150 135 L150 145Z" fill="#202936"/>
  <circle cx="150" cy="140" r="9" fill="#202936"/><circle cx="150" cy="140" r="3" fill="white"/></svg>
