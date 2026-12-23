@@ -90,3 +90,4 @@ jobs:
                   except smtplib.SMTPRecipientsRefused:
                       print('Confirmation rejected by SMTP')
                       raise
+          PY
