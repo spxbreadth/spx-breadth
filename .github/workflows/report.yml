@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Prepare isolated chart renderer
@@ -105,7 +105,10 @@ jobs:
           def mail(to,title,body,rich=False):
               msg=EmailMessage()
               msg['To']=to
-              msg['From']=env['USERNAME']
+              from email.utils import formataddr,make_msgid,formatdate
+              msg['From']=formataddr(('SPY 市场宽度日报',env['USERNAME']))
+              msg['Date']=formatdate(localtime=False)
+              msg['Message-ID']=make_msgid(domain=env['USERNAME'].split('@')[-1])
               msg['Subject']=title
               msg.set_content(body)
               if rich:
@@ -201,11 +204,21 @@ jobs:
                       post('delivered',member['cancel'])
                   except smtplib.SMTPRecipientsRefused:
                       print('Welcome delivery rejected')
+              failed=0
               for item in queue:
+                  import uuid
+                  trace=uuid.uuid4().hex[:10]
                   try:
-                      mail(item['email'],'确认订阅 SPY 市场宽度日报','请在 24 小时内打开以下链接并确认订阅，确认后将收到最新一期市场宽度日报。如非本人申请，请忽略此邮件。'+chr(10)*2+base+'/confirm?id='+item['code'])
-                      post('sent',item['code'])
-                      print('Confirmation accepted by SMTP')
-                  except smtplib.SMTPRecipientsRefused:
-                      print('Confirmation rejected by SMTP')
+                      text=('你好，'+chr(10)*2+'你在 SPY 市场宽度日报网站申请了邮件订阅。请打开下方链接，再点击“确认订阅并接收最新日报”。'+chr(10)*2+base+'/confirm?id='+item['code']+chr(10)*2+'链接自首次申请起 24 小时内有效。确认后会先收到最新一期日报，之后可随时退订。'+chr(10)+'如非本人申请，请忽略这封邮件，无需操作。'+chr(10)*2+'SPY 市场宽度日报 · 编号 '+trace)
+                      mail(item['email'],'请确认你的 SPY 市场宽度日报订阅',text)
+                  except smtplib.SMTPRecipientsRefused as exc:
+                      print('Confirmation refused',trace,next(iter(exc.recipients.values()))[0])
+                      failed+=1
+                      continue
+                  except (smtplib.SMTPException,OSError) as exc:
+                      print('Confirmation SMTP error',trace,type(exc).__name__,getattr(exc,'smtp_code',0))
+                      raise
+                  print('Confirmation accepted by SMTP',trace)
+                  post('sent',item['code'])
+              if failed:raise RuntimeError('Confirmation refused')
           PY
