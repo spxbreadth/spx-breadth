@@ -102,6 +102,10 @@ jobs:
               safe={k:env[k] for k in ('HOME','PATH','RUNNER_TEMP','LANG') if k in env}
               subprocess.run(['node',env['RUNNER_TEMP']+'/charts/render.cjs'],env=safe,check=True,timeout=80)
               return {key:Path(key+'.png').read_bytes() for key in ('dial','trend')}
+          def report_title(mode,v,d):
+              if mode=='daily':return f'SPY 市场宽度日报 | {d} · {v} 分'
+              if mode=='alert' and (v<200 or v>800):
+                  return f"SPY 市场宽度提醒｜{v} 分 · {'极低区间' if v<200 else '极高区间'} · {d}"
           def mail(to,title,body,rich=False):
               msg=EmailMessage()
               msg['To']=to
@@ -110,11 +114,14 @@ jobs:
               msg['Date']=formatdate(localtime=False)
               msg['Message-ID']=make_msgid(domain=env['USERNAME'].split('@')[-1])
               msg['Subject']=title
+              if rich and '退订日报 ' in body:
+                  url=body.split('退订日报 ')[-1]
+                  body=body.replace('退订日报 ','修改订阅偏好 '+url.replace('/unsubscribe?','/preferences?')+chr(10)+'退订日报 ')
               msg.set_content(body)
               if rich:
                   link=body.split('退订日报 ')[-1] if '退订日报 ' in body else ''
                   if link and not re.fullmatch(re.escape(base)+'/unsubscribe[?]id=[a-f0-9]{32}',link):raise ValueError()
-                  footer='<a href="'+link+'">退订日报</a>' if link else '单独预览'
+                  footer='<a href="'+link.replace('/unsubscribe?','/preferences?')+'">修改订阅偏好</a>　·　<a href="'+link+'">退订日报</a>' if link else '单独预览'
                   content=html.replace('__UNSUB__',footer)
                   if title.startswith('订阅成功'):
                       content=content.replace('美股收盘　/','订阅成功 · 最新一期　/')
@@ -150,6 +157,8 @@ jobs:
               title='SPY 订阅统计' if manual_stats else f'SPY 新增订阅 +{len(new)}'
               title+=f'｜有效订阅 {len(addresses)} 人'
               lines=['SPY 市场宽度日报 · 管理员专用',stamp+' 北京时间','',f'有效订阅邮箱　{len(addresses)}',f"待确认邮箱　{snapshot['pending']}"]
+              alerts=sum(a.get('mode')=='alert' for a in snapshot['active'])
+              lines.append(f'极值提醒 {alerts} 人　每日市场日报 {len(addresses)-alerts} 人')
               if new:
                   lines+=['','新增订阅（北京时间）']
                   for event in new:
@@ -188,9 +197,11 @@ jobs:
                   print('Owner preview accepted by SMTP')
                   raise SystemExit()
               if send:
-                  title=f'SPY 市场宽度日报 | {d} · {v} 分'
+
                   failures=0
                   for member in json.loads(post('list')):
+                      title=report_title(member.get('mode','daily'),v,d)
+                      if not title:continue
                       try:
                           mail(member['email'],title,body+chr(10)*2+'退订日报 '+base+'/unsubscribe?id='+member['cancel'],True)
                       except smtplib.SMTPRecipientsRefused:
@@ -210,6 +221,7 @@ jobs:
                   trace=uuid.uuid4().hex[:10]
                   try:
                       text=('你好，'+chr(10)*2+'你在 SPY 市场宽度日报网站申请了邮件订阅。请打开下方链接，再点击“确认订阅并接收最新日报”。'+chr(10)*2+base+'/confirm?id='+item['code']+chr(10)*2+'链接自首次申请起 24 小时内有效。确认后会先收到最新一期日报，之后可随时退订。'+chr(10)+'如非本人申请，请忽略这封邮件，无需操作。'+chr(10)*2+'SPY 市场宽度日报 · 编号 '+trace)
+                      text=('订阅方式：'+('极值提醒（宽度低于 200 或高于 800）' if item.get('mode')=='alert' else '每日市场日报')+'，可在确认页调整。'+chr(10)*2+text)
                       mail(item['email'],'请确认你的 SPY 市场宽度日报订阅',text)
                   except smtplib.SMTPRecipientsRefused as exc:
                       print('Confirmation refused',trace,next(iter(exc.recipients.values()))[0])
