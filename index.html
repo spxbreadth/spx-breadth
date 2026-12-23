@@ -212,6 +212,33 @@ function summary(j){
 const headers=['日期','SPX',...names,'宽度','样本']
 const tags=['','#64748b','#e879f9','#fb923c','#facc15','#ef4444','#60a5fa','#34d399','#a8a29e','#fda4af','#c084fc','#818cf8','#a78bfa','']
 $('thead').innerHTML='<tr>'+['日期','SPX',...codes,'宽度'].map((v,i)=>'<th style="--tag:'+tags[i]+'" title="'+headers[i]+'">'+v+'</th>').join('')+'</tr>'
+const sectorHint=document.createElement('div')
+sectorHint.hidden=true
+sectorHint.setAttribute('role','tooltip')
+sectorHint.style.cssText='position:fixed;z-index:200;pointer-events:none;background:#101010;color:white;font-size:12px;line-height:18px;padding:5px 12px;border-radius:9px;white-space:nowrap'
+document.body.append(sectorHint)
+const hideSector=()=>sectorHint.hidden=true
+document.querySelectorAll('#detail thead th').forEach((cell,i)=>{
+ if(i<1||i>12)return
+ const label=i===1?'标普500整体':headers[i]
+ cell.removeAttribute('title')
+ cell.tabIndex=0
+ cell.setAttribute('aria-label',cell.textContent+' '+label)
+ cell.style.cssText+=';cursor:help;text-decoration:underline dotted #99a3b0;text-underline-offset:4px'
+ const show=()=>{
+  sectorHint.textContent=label
+  sectorHint.hidden=false
+  const rect=cell.getBoundingClientRect(),w=sectorHint.offsetWidth,h=sectorHint.offsetHeight
+  sectorHint.style.left=Math.max(5,Math.min(innerWidth-w-5,rect.left+(rect.width-w)/2))+'px'
+  sectorHint.style.top=(rect.top-h-6>$('.stickyTop').getBoundingClientRect().bottom?rect.top-h-6:rect.bottom+6)+'px'
+ }
+ cell.onmouseenter=cell.onfocus=show
+ cell.onmouseleave=cell.onblur=hideSector
+})
+window.addEventListener('scroll',hideSector,true)
+window.addEventListener('resize',hideSector)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSector()})
+
 function table(){
  visible=R.map((_,i)=>i).reverse().filter(i=>!low||R[i][3]<200)
  $('#count').textContent=''
