@@ -23,8 +23,36 @@ jobs:
           PRIMARY: ${{ secrets.REPORT_RECIPIENT }}
         run: |
           python - <<'PY'
-          import smtplib,ssl,os
+          import os,smtplib,ssl,json,pathlib
+          from email.message import EmailMessage
+          env=os.environ
+          d,p,vol,v,spx,n,*values=json.JSONDecoder().raw_decode(pathlib.Path('index.html').read_text().split('const DATA=',1)[1])[0]['rows'][-1]
+          tag=env.get('GITHUB_REF_NAME','')
+          send=env.get('GITHUB_EVENT_NAME')=='push' and tag=='report-'+d
+          names='通信服务 可选消费 必需消费 能源 金融 医疗保健 工业 材料 房地产 科技 公用事业'.split()
+          def mail(to,title,body):
+              msg=EmailMessage()
+              msg['To']=to
+              msg['From']=env['USERNAME']
+              msg['Subject']=title
+              msg.set_content(body)
+              smtp.send_message(msg)
+          body=f"""美股交易日 {d}
+
+          市场宽度　{v} / 1100
+          站上 MA20 的股票占比　{spx}%
+          SPY 收盘价　${p:.2f}
+          成交量　{vol/1e6:.2f}M
+
+          行业宽度
+          """+'\n'.join(f'{name}　{pct}%' for name,pct in sorted(zip(names,values),key=lambda a:-a[1]))+"""
+
+          查看完整图表 https://spxbreadth.github.io/spx-breadth/
+
+          本邮件仅提供市场数据，供研究参考，不构成投资建议。"""
           with smtplib.SMTP_SSL('smtp.gmail.com',465,timeout=25,context=ssl.create_default_context()) as smtp:
-              smtp.login(os.environ['USERNAME'],os.environ['PASSWORD'])
-              print('SMTP authenticated')
+              smtp.login(env['USERNAME'],env['PASSWORD'])
+              if send:
+                  mail(env['PRIMARY'],f'SPY 市场宽度日报 | {d} · {v} 分',body)
+              print('Delivery submitted' if send else 'Authentication and rendering OK')
           PY
