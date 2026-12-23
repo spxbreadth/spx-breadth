@@ -1,0 +1,14 @@
+
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin:0;padding:17px 0}
+.links a,.home{font-size:14px;color:#41546c;text-decoration:none;font-weight:600}
+.links a:hover,.links a[aria-current],.home:hover{color:#185cc4;text-decoration:underline;text-underline-offset:6px}
+.sitefoot{text-align:center;line-height:2;margin-top:22px;border-top:1px solid #dde4ed}
+
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#182b42;font:15px/1.9 "Segoe UI","Microsoft YaHei",sans-serif}
+header{background:white;border-bottom:1px solid #e3e8ef}header>div{max-width:1040px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 22px}
+.home{font-size:18px;color:#142c49}.logo{display:inline-block;width:6px;height:22px;margin:0 20px 0 9px;background:#1674d8;box-shadow:-9px 8px #1674d8,9px 5px #10aa93;clip-path:polygon(-200% 0,300% 0,300% 100%,-200% 100%);vertical-align:middle}
+main{max-width:800px;margin:36px auto;padding:0 16px}article{background:white;border:1px solid #e2e7ee;border-radius:18px;padding:clamp(20px,5vw,48px);box-shadow:0 4px 18px #18395206}
+small{color:#1966be;font-weight:600;font-size:14px}h1{font-size:clamp(23px,4vw,32px);line-height:1.4;margin:8px 0 14px}h2{font-size:18px;margin:0 0 6px}p{margin:0;color:#475970}section{border-top:1px solid #e8edf3;margin-top:22px;padding-top:20px}
+address{font-style:normal;background:#edf5ff;padding:16px;border-radius:10px;margin-top:20px;color:#174f96;overflow-wrap:anywhere;user-select:all;font-weight:600}
+.back{display:inline-block;margin-top:26px;color:#1758a8;text-decoration:none}footer{text-align:center;font-size:12px;color:#687991;padding:22px 0}
+@media(max-width:650px){header>div{justify-content:center;padding-top:16px}.links{gap:16px;padding:10px 0}main{margin:18px auto}}
