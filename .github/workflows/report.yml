@@ -2,11 +2,13 @@ name: Market report
 on:
   push:
     tags: ['report-*']
+  schedule:
+    - cron: '9,24,39,54 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: market-mail
+  group: market-mail-${{ github.event_name }}
   cancel-in-progress: false
 jobs:
   report:
@@ -20,9 +22,13 @@ jobs:
         env:
           USERNAME: ${{ secrets.GMAIL_USER }}
           PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ENDPOINT: ${{ secrets.SUBSCRIPTION_ENDPOINT }}
+          LIST_KEY: ${{ secrets.SUBSCRIPTION_KEY }}
           PRIMARY: ${{ secrets.REPORT_RECIPIENT }}
         run: |
           python - <<'PY'
+          import sys
+          sys.excepthook=lambda *args:print("Mail service error; recipient details suppressed",file=sys.stderr)
           import os,smtplib,ssl,json,pathlib
           from email.message import EmailMessage
           env=os.environ
@@ -50,9 +56,34 @@ jobs:
           查看完整图表 https://spxbreadth.github.io/spx-breadth/
 
           本邮件仅提供市场数据，供研究参考，不构成投资建议。"""
+          import urllib.request
+          base=env['ENDPOINT']
+          def post(path,value=''):
+              req=urllib.request.Request(base+'/internal/'+path,data=value.encode(),headers={'Authorization':'Bearer '+env['LIST_KEY']})
+              with urllib.request.urlopen(req,timeout=20) as resp:return resp.read()
+          if env.get('GITHUB_EVENT_NAME')=='workflow_dispatch':
+              assert all(isinstance(json.loads(post(k)),list) for k in ('list','queue'))
+              print('Subscriber storage OK')
+          confirm=env.get('GITHUB_EVENT_NAME')=='schedule'
+          queue=json.loads(post('queue')) if confirm else []
+          if confirm and not queue:raise SystemExit()
           with smtplib.SMTP_SSL('smtp.gmail.com',465,timeout=25,context=ssl.create_default_context()) as smtp:
               smtp.login(env['USERNAME'],env['PASSWORD'])
               if send:
-                  mail(env['PRIMARY'],f'SPY 市场宽度日报 | {d} · {v} 分',body)
-              print('Delivery submitted' if send else 'Authentication and rendering OK')
+                  title=f'SPY 市场宽度日报 | {d} · {v} 分'
+                  mail(env['PRIMARY'],title,body)
+                  failures=0
+                  for member in json.loads(post('list')):
+                      if member['email'].lower()==env['PRIMARY'].lower():continue
+                      try:
+                          mail(member['email'],title,body+chr(10)*2+'退订日报 '+base+'/unsubscribe?id='+member['cancel'])
+                      except smtplib.SMTPRecipientsRefused:
+                          failures+=1
+                  if failures:raise RuntimeError('Delivery rejected for one or more recipients')
+              for item in queue:
+                  try:
+                      mail(item['email'],'确认订阅 SPY 市场宽度日报','请在 24 小时内打开以下链接并确认订阅。如非本人申请，请忽略此邮件。'+chr(10)*2+base+'/confirm?id='+item['code'])
+                      post('sent',item['code'])
+                  except smtplib.SMTPRecipientsRefused:
+                      post('sent',item['code'])
           PY
