@@ -16,7 +16,7 @@ button.on,button:hover{background:#171717;border-color:#171717}
 #read{font-size:12px;font-weight:400;color:#63636d;height:20px}
 #detail{padding:24px 0 18px}
 #detail header{padding:0 18px 0 24px;height:32px}
-.scroll{height:740px;max-height:none;margin-top:17px;scrollbar-width:thin}
+.scroll{height:740px;max-height:none;margin-top:17px;scrollbar-width:thin;scrollbar-color:#8299b7 #edf2f8}
 table{border-spacing:0;min-width:550px;table-layout:fixed;font-size:10px}
 th,td{padding:4px 0;height:25px;border-radius:0;border-bottom:1px solid #0000000a;font-weight:600}
 th{background:#f6f6f7;font-weight:500}
@@ -50,8 +50,32 @@ tr.active td{box-shadow:inset 0 0 0 999px rgba(255,215,64,.30)}
 @media(max-width:510px){#bars{column-gap:12px;font-size:12px}}
 @media(max-width:359px){#bars{grid-template-columns:1fr}}
 .leaders{flex-wrap:wrap;gap:8px}.leaders span{white-space:nowrap}@media(max-width:375px){.leaders{flex-direction:column;align-items:flex-start}}</style>
-<main><header><h1><span id="logo"><span style="height:11px"></span><span style="height:24px"></span><span style="height:17px"></span></span>SPY 市场宽度</h1><small id="meta"></small><button id="signup" class="on">订阅日报</button></header>
 <style>
+.stickyTop>header{justify-content:flex-start;gap:16px}
+.stickyTop>header #meta{padding-left:16px;border-left:1px solid #d5dae2;line-height:18px}
+#signup{margin-left:auto}
+.stickyTop>nav{justify-content:flex-start;gap:12px;margin:16px 0}
+.stickyTop>nav>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stickyTop>nav button,.stickyTop>nav input{height:34px}
+#low:not(.on),#filter:not(.on){color:#ad3937;background:#fff6f5;border-color:#f1cfca}
+@media(max-width:700px){.stickyTop>header{gap:8px}.stickyTop>header #meta{order:3;width:100%;border:0;padding:0}.stickyTop>nav>div{gap:4px}.stickyTop>nav button,.stickyTop>nav input{padding:0 6px;font-size:12px}.stickyTop>header h1{font-size:18px}}
+</style><style>
+main{padding-top:0!important;overflow:visible!important}
+.stickyTop{position:sticky;top:0;z-index:100;background:#f5f5f8;padding:12px 0;margin-bottom:16px;box-shadow:0 1px #dedfe6,0 0 0 100vmax #f5f5f8;clip-path:inset(0 -100vmax -1px)}
+.stickyTop>nav{margin:0}
+.stickyTop{display:flex;align-items:center;gap:24px}
+.stickyTop>header{display:contents}
+.stickyTop #signup{order:4}
+.stickyTop #meta{order:3;margin-left:auto}
+.stickyTop #signup{margin-left:0}
+@media(max-width:1050px){.stickyTop{display:block;padding:10px 0}.stickyTop>header{display:flex}.stickyTop #signup{order:0;margin-left:auto}.stickyTop #meta{margin-left:0}.stickyTop>nav{margin-top:10px}}
+@media(max-width:1150px){.stickyTop{display:block}.stickyTop>header{display:flex}.stickyTop>nav{margin-top:9px}.stickyTop #meta{margin-left:0}}
+@media(max-width:520px){.stickyTop #meta{font-size:11px}.stickyTop>nav>div{width:100%;gap:3px}.stickyTop>nav button,.stickyTop>nav input{font-size:11px;padding:0 4px;height:31px}.stickyTop>nav input{min-width:0;width:104px}}
+.stickyTop>nav #signup{margin-left:0}#detail .scroll:hover{scrollbar-color:#51739e #edf2f8}
+#detail .scroll::-webkit-scrollbar{width:8px}
+#detail .scroll::-webkit-scrollbar-thumb{background:#8299b7;border-radius:6px}
+#detail .scroll::-webkit-scrollbar-track{background:#edf2f8}
+</style><main><div class="stickyTop"><header><h1><span id="logo"><span style="height:11px"></span><span style="height:24px"></span><span style="height:17px"></span></span>SPY 市场宽度</h1><small id="meta"></small></header><nav><div><input type="date" id="date"> <button class="on" onclick="query()">查询</button> <button onclick="pinnedDate=null;pick(N)">最新</button><button id="low">宽度 &lt; 200</button><button id="signup" class="on">订阅日报</button></div><span id="note"></span></nav></div><script>new ResizeObserver(([e])=>document.documentElement.style.scrollPaddingTop=(e.target.offsetHeight+12)+'px').observe(document.querySelector('.stickyTop'))</script><style>
 .pref{max-width:720px;margin:auto;color:#57677c;font-size:14px;line-height:1.7;text-align:center;container-type:inline-size}
 .pref p{margin:10px 0 20px}
 .pref .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -116,7 +140,7 @@ document.querySelector('#join').onsubmit=async e=>{
 }
 </script>
 
-<nav><div><input type="date" id="date"> <button class="on" onclick="query()">查询</button> <button onclick="pinnedDate=null;pick(N)">最新</button></div><span id="note"></span><button id="low">宽度 &lt; 200</button></nav>
+
 <div class="cards"><section style="margin:0"><header><h2>站上 MA20 的股票占比</h2><small id="coverage"></small></header><div id="bars"></div></section><article id="score"></article></div>
 <div class="board"><section id="trend"><header><h2>市场趋势</h2><div id="ranges"></div></header><p id="read"></p><div style="position:relative"><canvas id="plot"></canvas><aside id="tip" hidden></aside></div><canvas id="brush"></canvas><header><small id="span"></small><small>滚轮缩放 · 长按平移 · 点击锁定日期</small></header></section>
 <section id="detail"><header><h2>宽度表　<small id="count"></small></h2><div><button id="filter">宽度 &lt; 200</button> </div></header><div class="scroll"><table><thead></thead><tbody></tbody></table></div></section>
@@ -141,7 +165,7 @@ let sel=N,L=Math.max(0,N-251),H=N,low=false,visible=[]
 const clamp=(n,l,h)=>Math.max(l,Math.min(n,h))
 const ink=v=>v>=60?'5,150,105':v>=40?'217,119,6':'220,38,38'
 const color=v=>'rgba('+ink(v)+','+(.09+Math.abs(v-50)*.005)+')'
-$('#meta').textContent='行情截至 '+R[N][0]+' · '+R.length+' 个交易日'
+$('#meta').textContent='行情截至 '+R[N][0]+' · '+R.length+' 个交易日 · 同步于 12-23 14:12（北京时间）'
 $('#date').min=R[0][0];$('#date').max=R[N][0]
 function dialPoint(value,r){
  const angle=Math.PI*value/1100
@@ -161,7 +185,7 @@ function summary(j){
  const best=sectorLabel(a.indexOf(Math.max(...a))),worst=sectorLabel(a.indexOf(Math.min(...a)))
  const state=v>700?'广泛参与':v<400?'疲弱':'中性'
  const tone=v>700?'#00836b':v<400?'#c43f34':'#996008'
- $('#score').innerHTML=`<header><h2>行业宽度</h2><small>${d}</small></header>
+ $('#score').innerHTML=`<header><h2>行业宽度</h2></header>
  <div class="meter"><svg viewBox="0 0 300 155" role="img" aria-label="行业宽度 ${v} / 1100，${state}">
  ${arcs}${ticks}
  <path id="needle" transform="rotate(${v*180/1100} 150 140)" d="M38 140 L150 135 L150 145Z" fill="#202936"/>
@@ -179,7 +203,7 @@ const tags=['','#64748b','#e879f9','#fb923c','#facc15','#ef4444','#60a5fa','#34d
 $('thead').innerHTML='<tr>'+['日期','SPX',...codes,'宽度'].map((v,i)=>'<th style="--tag:'+tags[i]+'" title="'+headers[i]+'">'+v+'</th>').join('')+'</tr>'
 function table(){
  visible=R.map((_,i)=>i).reverse().filter(i=>!low||R[i][3]<200)
- $('#count').textContent=visible.length+' 天'
+ $('#count').textContent=''
  $('tbody').innerHTML=visible.map(i=>{
  const [d,p,q,v,x,n,...a]=R[i]
  return '<tr id="r'+i+'" onclick="pick('+i+')" title="'+d+' · 有效样本 '+n+'"><td>'+d+'</td>'+[x,...a].map((t,k)=>'<td title="'+headers[k+1]+' '+t+'%" style="background:'+color(t)+';color:rgb('+ink(t)+')">'+t+'</td>').join('')+'<td><span style="--v:'+v/11+'%"></span>'+v+'</td></tr>'
@@ -188,7 +212,7 @@ function table(){
 }
 function highlight(j=sel){
  const tr=$('#r'+j),box=$('.scroll')
- $('#count').textContent=visible.length+' 天'+(!tr&&low?' · '+R[j][0]+' 未达筛选条件':'')
+ $('#count').textContent=(!tr&&low?' · '+R[j][0]+' 未达筛选条件':'')
  if(!tr)return
  const old=$('tr.active')
  if(old!==tr){
