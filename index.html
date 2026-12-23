@@ -335,6 +335,14 @@ function draw(j=sel,mouseY=null){
  let c=setup(plot,626),b=setup(brush,62),A=R.slice(L,H+1)
  W=plot.clientWidth-left-12
  const step=W/A.length,x=i=>left+(i+.5)*step,prices=A.map(r=>r[1]),lo=Math.min(...prices),hi=Math.max(...prices),vol=Math.max(...A.map(r=>r[2]))
+ c.save()
+ c.textAlign='center'
+ c.textBaseline='middle'
+ c.fillStyle='rgba(100,116,139,0.15)'
+ const markSize=Math.min(44,Math.round(W*.105))
+ c.font='400 '+markSize+'px Arial,sans-serif'
+ c.fillText('SPY',left+W/2,308)
+ c.restore()
  const signals=[],priceDots=[]
  function series(top,height,min,max,k,ticks,col,title){
   c.fillStyle='#153653';
