@@ -28,7 +28,7 @@ jobs:
         run: |
           python - <<'PY'
           import sys
-          sys.excepthook=lambda *args:print("Mail service error; recipient details suppressed",file=sys.stderr)
+          sys.excepthook=lambda kind,err,tb:print(kind.__name__,getattr(err,'code',0),getattr(err,'smtp_code',0),file=sys.stderr)
           import os,smtplib,ssl,json,pathlib
           from email.message import EmailMessage
           env=os.environ
@@ -59,7 +59,7 @@ jobs:
           import urllib.request
           base=env['ENDPOINT']
           def post(path,value=''):
-              req=urllib.request.Request(base+'/internal/'+path,data=value.encode(),headers={'Authorization':'Bearer '+env['LIST_KEY']})
+              req=urllib.request.Request(base+'/internal/'+path,data=value.encode(),headers={'User-Agent':'SPY-Daily-Delivery/1.0','Authorization':'Bearer '+env['LIST_KEY']})
               with urllib.request.urlopen(req,timeout=20) as resp:return resp.read()
           if env.get('GITHUB_EVENT_NAME')=='workflow_dispatch':
               assert all(isinstance(json.loads(post(k)),list) for k in ('list','queue'))
