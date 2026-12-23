@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: '9,24,39,54 * * * *'
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Send one copy to the configured owner only
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -18,8 +23,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Prepare isolated chart renderer
+        run: |
+          npm install --prefix "$RUNNER_TEMP/charts" --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+          cat > "$RUNNER_TEMP/charts/render.cjs" <<'JS'
+          const pw=require('playwright-core'),fs=require('fs'),url=require('url'),path=require('path');
+          (async()=>{let b=await pw.chromium.launch({channel:'chrome',args:['--disable-background-networking']});try{let p=await b.newPage({viewport:{width:1440,height:1100},deviceScaleFactor:2});await p.route(/^https?:/,r=>r.abort());await p.goto(url.pathToFileURL(path.resolve('index.html')).href);await p.mouse.move(0,0);await p.evaluate(()=>{document.querySelector('#trend').style.width='688px';document.querySelector('#detail').style.visibility='hidden';document.querySelector('#plot').style.width='634px';draw()});for(let [id,file] of [['#plot','trend'],['.meter svg','dial']])await p.locator(id).screenshot({path:file+'.png'})}finally{await b.close()}})()
+          JS
       - name: Check mail service and deliver verified report
         env:
+          PREVIEW: ${{ inputs.preview }}
+          OWNER: ${{ secrets.REPORT_RECIPIENT }}
           USERNAME: ${{ secrets.GMAIL_USER }}
           PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           ENDPOINT: ${{ secrets.SUBSCRIPTION_ENDPOINT }}
@@ -35,13 +49,71 @@ jobs:
           tag=env.get('GITHUB_REF_NAME','')
           send=env.get('GITHUB_EVENT_NAME')=='push' and tag=='report-'+d
           names='通信服务 可选消费 必需消费 能源 金融 医疗保健 工业 材料 房地产 科技 公用事业'.split()
-          def mail(to,title,body):
+          from pathlib import Path
+          from email.message import EmailMessage
+          from email import policy
+          import json,base64
+          s=Path('index.html').read_text(encoding='utf8')
+          data=json.JSONDecoder().raw_decode(s.split('const DATA=')[1])[0]
+          prev,row=data['rows'][-2:]
+          d,p,vol,v,x,n,*z=row
+          names='通信服务 可选消费 必需消费 能源 金融 医疗保健 工业 材料 房地产 科技 公用事业'.split()
+          codes='SPX COM CND CNS ENE FIN HLT IND MAT REI TEC UTL'.split()
+          delta=v-prev[3]
+          status='中性' if 400<=v<=700 else '疲弱' if v<400 else '广泛参与'
+          def table(inner,style=''):
+           return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;{style}">{inner}</table>'
+          def bar(name,num,i):
+           col='#2971df' if i==0 else '#07a18d' if num>=50 else '#f77b68'
+           label=table(f'<tr><td>{name}</td><td align="right"><b>{num}%</b></td></tr>','font-size:14px;color:#172b42')
+           meter=table(f'<tr><td width="{num}%" bgcolor="{col}" height="6" style="font-size:1px!important;line-height:6px;border-radius:6px">&nbsp;</td><td></td></tr>','background:#edf2f7;margin-top:7px')
+           return f'<td class="bar" width="33.33%" style="padding:9px 10px">{label}{meter}</td>'
+          bars=[bar(name,num,i) for i,(name,num) in enumerate(zip(['SPX 整体']+names,[x]+z))]
+          bars=table(''.join('<tr>'+''.join(bars[i:i+3])+'</tr>' for i in range(0,12,3)))
+          def card(name,note,body):
+           title=table(f'<tr><td style="font-size:18px;font-weight:bold">{name}</td><td align="right" style="font-size:12px;color:#63758b">{note}</td></tr>')
+           return f'<div class="card" style="padding:21px 22px;background:white;border:1px solid #e1e7ef;border-radius:14px;margin-top:12px">{title}<div style="height:13px"></div>{body}</div>'
+          gauge=table(f"""<tr><td width="56%" align="center"><img width="274" style="width:100%;max-width:274px;display:block" src="cid:dial@spy" alt="行业宽度 {v}"></td><td align="center"><span style="background:#fff4dc;color:#98620b;padding:4px 12px;border-radius:16px;font-size:14px">{status}</span><div style="line-height:1.5"><b style="font-size:42px">{v}</b> <span style="font-size:13px;color:#64748b">/ 1100</span></div><span style="font-size:14px">较前日 <b style="color:#008571">{delta:+d}</b></span></td></tr>""")
+          gauge+=table(f'<tr><td align="center" style="padding-top:15px">最强　{names[z.index(max(z))]} <b style="color:#008571">{max(z)}%</b></td><td align="center" style="padding-top:15px">最弱　{names[z.index(min(z))]} <b style="color:#cc5042">{min(z)}%</b></td></tr>','border-top:1px solid #e5ebf2;margin-top:14px;font-size:14px')
+          def cell(i,t):
+           bg,fg=('#c5eee0','#006b55') if t>=60 else ('#fce8cf','#9a5306') if t>=40 else ('#ffd6d4','#b02a33')
+           return f'<td align="center" bgcolor="{bg}" style="border:1px solid white;padding:9px 0;color:{fg}"><b>{t}</b></td>'
+          strip=table('<tr>'+''.join(f'<td align="center" style="padding:6px 0;font-size:11px">{k}</td>' for k in codes+['宽度'])+'</tr><tr>'+''.join(cell(i,t) for i,t in enumerate([x]+z))+f'<td align="center" bgcolor="#d9eaff"><b>{v}</b></td></tr>','font-size:14px;table-layout:fixed')
+          trend=table(f'<tr><td>SPY <b>${p:.2f}</b>　<span style="color:#bd4945">{p/prev[1]-1:+.2%}</span></td><td align="right">成交量 <b>{vol/1e6:.2f}M</b></td></tr>','font-size:14px')
+          trend+='<div style="font-size:12px;color:#57697e;margin-top:14px"><b style="color:#4263de">━ 宽度</b>　<b style="color:#15191e">━ SPY</b>　<span style="color:#d33b36">● 低于 210</span>　<span style="color:#159359">● 高于 800</span></div><img src="cid:trend@spy" width="634" style="width:100%;display:block" alt="近一年宽度、SPY 价格与成交量、行业热力图">'
+          subject=f'SPY 市场宽度日报｜{d} · {v} 分（{delta:+d}）'
+          html=f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{subject}</title>
+          <style>@media(max-width:560px){{.card{{padding:15px 9px!important}}.bar{{padding:7px 3px!important}}td{{font-size:12px}}.strip td{{font-size:9px!important}}.bar td{{font-size:11px!important}}}}</style>
+          <body style="margin:0;background:#f3f6fa;color:#15263c;font:15px Arial,'Microsoft YaHei',sans-serif"><div style="max-width:680px;margin:auto;padding:16px 7px">
+          <div style="background:#102d4b;border-radius:15px;color:white;padding:24px"><div style="font-size:13px;letter-spacing:1px;color:#a9dada">美股收盘　/　{d}</div><div style="font-size:25px;font-weight:bold;margin:9px 0">SPY 市场宽度日报</div><div style="line-height:1.7;color:#e1effb">宽度{(f'回升 {delta} 分至' if delta>0 else f'下降 {-delta} 分至' if delta<0 else '持平于')} <b>{v}</b> 分，{sum(t>=50 for t in z)} 个行业中至少一半股票站上 MA20。</div></div>
+          {card('行业宽度',d,gauge)}
+          {card('站上 MA20 的股票占比',f'有效样本 {n} / {data["total"]}',bars)}
+          {card('宽度表',d+' · 占比单位 %','<div class="strip">'+strip+'</div>')}
+          {card('市场趋势','近一年 · 252 个交易日',trend)}
+          <center style="padding:23px 0 14px"><a style="display:inline-block;background:#155ec4;color:#fff;padding:12px 23px;border-radius:8px;text-decoration:none" href="https://spxbreadth.github.io/spx-breadth/">查看交互图表 →</a><p style="font-size:12px;color:#62748a">仅供研究参考，不构成投资建议。　·　__UNSUB__</p></center></div></body></html>"""
+          import subprocess,re
+          preview=env.get('GITHUB_EVENT_NAME')=='workflow_dispatch' and env.get('PREVIEW')=='true'
+          def render():
+              safe={k:env[k] for k in ('HOME','PATH','RUNNER_TEMP','LANG') if k in env}
+              subprocess.run(['node',env['RUNNER_TEMP']+'/charts/render.cjs'],env=safe,check=True,timeout=80)
+              return {key:Path(key+'.png').read_bytes() for key in ('dial','trend')}
+          def mail(to,title,body,rich=False):
               msg=EmailMessage()
               msg['To']=to
               msg['From']=env['USERNAME']
               msg['Subject']=title
               msg.set_content(body)
-              smtp.send_message(msg)
+              if rich:
+                  link=body.split('退订日报 ')[-1] if '退订日报 ' in body else ''
+                  if link and not re.fullmatch(re.escape(base)+'/unsubscribe[?]id=[a-f0-9]{32}',link):raise ValueError()
+                  footer='<a href="'+link+'">退订日报</a>' if link else '单独预览'
+                  content=html.replace('__UNSUB__',footer)
+                  if title.startswith('订阅成功'):
+                      content=content.replace('美股收盘　/','订阅成功 · 最新一期　/')
+                  msg.add_alternative(content,subtype='html')
+                  for key,blob in images.items():
+                      msg.get_payload()[1].add_related(blob,maintype='image',subtype='png',cid='<'+key+'@spy>',disposition='inline')
+              if smtp.send_message(msg):raise RuntimeError('Rejected')
           body=f"""美股交易日 {d}
 
           市场宽度　{v} / 1100
@@ -60,23 +132,30 @@ jobs:
           def post(path,value=''):
               req=urllib.request.Request(base+'/internal/'+path,data=value.encode(),headers={'User-Agent':'SPY-Daily-Delivery/1.0','Authorization':'Bearer '+env['LIST_KEY']})
               with urllib.request.urlopen(req,timeout=20) as resp:return resp.read()
-          if env.get('GITHUB_EVENT_NAME')=='workflow_dispatch':
+          if not preview and env.get('GITHUB_EVENT_NAME')=='workflow_dispatch':
               assert all(isinstance(json.loads(post(k)),list) for k in ('list','queue','welcome'))
               print('Subscriber storage OK')
-          confirm=env.get('GITHUB_EVENT_NAME') in ('schedule','workflow_dispatch')
+          confirm=not preview and env.get('GITHUB_EVENT_NAME') in ('schedule','workflow_dispatch')
           queue=json.loads(post('queue')) if confirm else []
           welcome=json.loads(post('welcome')) if confirm else []
           if confirm and not queue and not welcome:
               print('No pending confirmation requests')
               raise SystemExit()
+          if send or welcome or preview:
+              images=render()
+              print('Rendered report',d,v)
           with smtplib.SMTP_SSL('smtp.gmail.com',465,timeout=25,context=ssl.create_default_context()) as smtp:
               smtp.login(env['USERNAME'],env['PASSWORD'])
+              if preview:
+                  mail(env['OWNER'],subject,body,True)
+                  print('Owner preview accepted by SMTP')
+                  raise SystemExit()
               if send:
                   title=f'SPY 市场宽度日报 | {d} · {v} 分'
                   failures=0
                   for member in json.loads(post('list')):
                       try:
-                          mail(member['email'],title,body+chr(10)*2+'退订日报 '+base+'/unsubscribe?id='+member['cancel'])
+                          mail(member['email'],title,body+chr(10)*2+'退订日报 '+base+'/unsubscribe?id='+member['cancel'],True)
                       except smtplib.SMTPRecipientsRefused:
                           failures+=1
                   if failures:raise RuntimeError('Delivery rejected for one or more recipients')
@@ -84,7 +163,7 @@ jobs:
                   link=base+'/unsubscribe?id='+member['cancel']
                   intro='订阅成功，欢迎阅读最新一期 SPY 市场宽度日报。美股交易日次日北京时间 07:30 开始校验，完成后发送。休市日不重复发送。'
                   try:
-                      mail(member['email'],f'订阅成功 | SPY 市场宽度日报 · {d}',intro+chr(10)*2+body+chr(10)*2+'退订日报 '+link)
+                      mail(member['email'],f'订阅成功 | SPY 市场宽度日报 · {d}',intro+chr(10)*2+body+chr(10)*2+'退订日报 '+link,True)
                       post('delivered',member['cancel'])
                   except smtplib.SMTPRecipientsRefused:
                       print('Welcome delivery rejected')
