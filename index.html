@@ -49,7 +49,7 @@ tr.active td{box-shadow:inset 0 0 0 999px rgba(255,215,64,.30)}
 #bars>span{white-space:nowrap}
 @media(max-width:510px){#bars{column-gap:12px;font-size:12px}}
 @media(max-width:359px){#bars{grid-template-columns:1fr}}
-</style>
+.leaders{flex-wrap:wrap;gap:8px}.leaders span{white-space:nowrap}@media(max-width:375px){.leaders{flex-direction:column;align-items:flex-start}}</style>
 <main><header><h1><span id="logo"><span style="height:11px"></span><span style="height:24px"></span><span style="height:17px"></span></span>SPY 市场宽度</h1><small id="meta"></small><button id="signup" class="on">订阅日报</button></header>
 <dialog id="sub" style="width:min(400px,92vw);border:1px solid #dde3eb;border-radius:16px;padding:24px;color:#162839">
 <header><h2>订阅 SPY 市场宽度日报</h2><button id="dismiss" aria-label="关闭">×</button></header>
@@ -111,7 +111,8 @@ const ticks=Array.from({length:23},(_,k)=>{
 }).join('')
 function summary(j){
  const [d,p,vol,v,x,n,...a]=R[j],diff=j?v-R[j-1][3]:null
- const best=names[a.indexOf(Math.max(...a))],worst=names[a.indexOf(Math.min(...a))]
+ const sectorLabel=i=>codes[i]+'('+names[i]+')'
+ const best=sectorLabel(a.indexOf(Math.max(...a))),worst=sectorLabel(a.indexOf(Math.min(...a)))
  const state=v>700?'广泛参与':v<400?'疲弱':'中性'
  const tone=v>700?'#00836b':v<400?'#c43f34':'#996008'
  $('#score').innerHTML=`<header><h2>行业宽度</h2><small>${d}</small></header>
@@ -122,7 +123,7 @@ function summary(j){
  <div class="reading"><span style="color:${tone};background:${tone}12">${state}</span>
  <div><strong>${v}</strong> <small>/ 1100</small></div>
  <small>${j?'较前日 '+(diff>0?'+':'')+diff:'首个交易日'}</small></div></div>
- <div class="leaders"><span>最强　${best} <b style="color:#00836b">${Math.max(...a)}%</b></span><span>最弱　${worst} <b style="color:#c43f34">${Math.min(...a)}%</b></span></div>`
+ <div class="leaders"><span><b style="margin:0;font-weight:700">最强</b>　${best} <b style="color:#00836b">${Math.max(...a)}%</b></span><span><b style="margin:0;font-weight:700">最弱</b>　${worst} <b style="color:#c43f34">${Math.min(...a)}%</b></span></div>`
  $('#coverage').textContent='有效样本 '+n+' / '+DATA.total
  $('#bars').innerHTML=[x,...a].map((t,k)=>'<span><b>'+t+'%</b>'+(k?codes[k-1]+'('+names[k-1]+')':'SPX(整体)')+'<div><em style="width:'+t+'%;background:'+(k?t>=50?'#0da38c':'#ea7969':'#246dde')+'"></em></div></span>').join('')
  $('#read').textContent=d+'　宽度 '+v+'　SPY $'+p.toFixed(2)+'　成交量 '+(vol/10000).toFixed(1)+' 万股'
