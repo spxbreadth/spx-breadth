@@ -16,14 +16,14 @@ button.on,button:hover{background:#171717;border-color:#171717}
 
 #detail{padding:24px 0 18px}
 #detail header{padding:0 18px 0 24px;height:32px}
-.scroll{height:740px;max-height:none;margin-top:17px;scrollbar-width:thin;scrollbar-color:#8299b7 #edf2f8}
+.scroll{height:740px;max-height:none;margin-top:17px;scrollbar-width:thin;scrollbar-color:#ebebeb white}
 table{border-spacing:0;min-width:550px;table-layout:fixed;font-size:10px}
 th,td{padding:4px 0;height:25px;border-radius:0;border-bottom:1px solid #0000000a;font-weight:600}
 th{background:#f6f6f7;font-weight:500}
 th:first-child,td:first-child{width:68px;text-align:left;padding-left:4px;color:#71717a;background:white;font-weight:400}
-th:last-child,td:last-child{width:90px;text-align:right;background:#f7f7f8;padding-right:4px}
+th:last-child,td:last-child{width:98px;text-align:right;background:white;padding-right:4px;color:#111;border-bottom-color:#e5e5e5}
 th:not(:first-child):not(:last-child){font-weight:700;box-shadow:inset 0 3px var(--tag)}
-td:last-child span{display:inline-block;width:70%;height:16px;vertical-align:middle;margin-right:4px;background:linear-gradient(to right,#60a5fa var(--v),#e4e7ec var(--v))}
+th:last-child{font-weight:700}td:last-child{font:400 10px/16px Arial,sans-serif;font-variant-numeric:tabular-nums}td:last-child span{float:left;margin-left:5px;width:62px;height:16px;vertical-align:middle;margin-right:4px;background:linear-gradient(to right,#52a2ff var(--v),#e5e7eb var(--v))}
 tr:hover{outline:1px solid #6796dc;outline-offset:-1px}
 
 @media(max-width:1180px){.board,.cards{grid-template-columns:1fr}main{padding:14px}.scroll{height:600px}}
@@ -71,10 +71,11 @@ main{padding-top:0!important;overflow:visible!important}
 @media(max-width:1050px){.stickyTop{display:block;padding:10px 0}.stickyTop>header{display:flex}.stickyTop #signup{order:0;margin-left:auto}.stickyTop #meta{margin-left:0}.stickyTop>nav{margin-top:10px}}
 @media(max-width:1150px){.stickyTop{display:block}.stickyTop>header{display:flex}.stickyTop>nav{margin-top:9px}.stickyTop #meta{margin-left:0}}
 @media(max-width:520px){.stickyTop #meta{font-size:11px}.stickyTop>nav>div{width:100%;gap:3px}.stickyTop>nav button,.stickyTop>nav input{font-size:11px;padding:0 4px;height:31px}.stickyTop>nav input{min-width:0;width:104px}}
-.stickyTop>nav #signup{margin-left:0}#detail .scroll:hover{scrollbar-color:#51739e #edf2f8}
-#detail .scroll::-webkit-scrollbar{width:8px}
-#detail .scroll::-webkit-scrollbar-thumb{background:#8299b7;border-radius:6px}
-#detail .scroll::-webkit-scrollbar-track{background:#edf2f8}
+.stickyTop>nav #signup{margin-left:0}@supports selector(::-webkit-scrollbar){#detail .scroll{scrollbar-width:auto;scrollbar-color:auto}}
+#detail .scroll::-webkit-scrollbar-thumb:hover{background:#bcbcbc}
+#detail .scroll::-webkit-scrollbar{width:5px}
+#detail .scroll::-webkit-scrollbar-thumb{background:#ebebeb;border-radius:6px}
+#detail .scroll::-webkit-scrollbar-track{background:white}
 </style><main><div class="stickyTop"><header><h1><span id="logo"><span style="height:11px"></span><span style="height:24px"></span><span style="height:17px"></span></span>SPY 市场宽度</h1><small id="meta"></small></header><nav><div><input type="date" id="date"> <button class="on" onclick="query()">查询</button> <button onclick="pinnedDate=null;pick(N)">最新</button><button id="low">宽度 &lt; 200</button><button id="signup" class="on">订阅日报</button></div><span id="note"></span></nav></div><script>new ResizeObserver(([e])=>document.documentElement.style.scrollPaddingTop=(e.target.offsetHeight+12)+'px').observe(document.querySelector('.stickyTop'))</script><style>
 .pref{max-width:720px;margin:auto;color:#57677c;font-size:14px;line-height:1.7;text-align:center;container-type:inline-size}
 .pref p{margin:10px 0 20px}
