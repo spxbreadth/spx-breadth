@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: market-mail-${{ github.event_name }}
+  group: market-mail-${{ github.event_name == 'push' && 'report' || 'confirm' }}
   cancel-in-progress: false
 jobs:
   report:
@@ -64,9 +64,11 @@ jobs:
           if env.get('GITHUB_EVENT_NAME')=='workflow_dispatch':
               assert all(isinstance(json.loads(post(k)),list) for k in ('list','queue'))
               print('Subscriber storage OK')
-          confirm=env.get('GITHUB_EVENT_NAME')=='schedule'
+          confirm=env.get('GITHUB_EVENT_NAME') in ('schedule','workflow_dispatch')
           queue=json.loads(post('queue')) if confirm else []
-          if confirm and not queue:raise SystemExit()
+          if confirm and not queue:
+              print('No pending confirmation requests')
+              raise SystemExit()
           with smtplib.SMTP_SSL('smtp.gmail.com',465,timeout=25,context=ssl.create_default_context()) as smtp:
               smtp.login(env['USERNAME'],env['PASSWORD'])
               if send:
@@ -84,6 +86,7 @@ jobs:
                   try:
                       mail(item['email'],'确认订阅 SPY 市场宽度日报','请在 24 小时内打开以下链接并确认订阅。如非本人申请，请忽略此邮件。'+chr(10)*2+base+'/confirm?id='+item['code'])
                       post('sent',item['code'])
+                      print('Confirmation accepted by SMTP')
                   except smtplib.SMTPRecipientsRefused:
-                      post('sent',item['code'])
-          PY
+                      print('Confirmation rejected by SMTP')
+                      raise
