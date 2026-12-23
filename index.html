@@ -76,6 +76,11 @@ main{padding-top:0!important;overflow:visible!important}
 #detail .scroll::-webkit-scrollbar{width:5px}
 #detail .scroll::-webkit-scrollbar-thumb{background:#ebebeb;border-radius:6px}
 #detail .scroll::-webkit-scrollbar-track{background:white}
+</style><style>
+#bars .move{display:inline-block;text-align:center;width:13px;margin-left:2px;font:bold 17px/1 Arial;vertical-align:-1px;color:#8994a3}
+#bars>span>b{white-space:nowrap}
+@media(min-width:821px) and (max-width:1230px){#bars{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:390px){#bars{font-size:11px;column-gap:10px}}
 </style><main><div class="stickyTop"><header><h1><span id="logo"><span style="height:11px"></span><span style="height:24px"></span><span style="height:17px"></span></span>SPY 市场宽度</h1><small id="meta"></small></header><nav><div><input type="date" id="date"> <button class="on" onclick="query()">查询</button> <button onclick="pinnedDate=null;pick(N)">最新</button><button id="low">宽度 &lt; 200</button><button id="signup" class="on">订阅日报</button></div><span id="note"></span></nav></div><script>new ResizeObserver(([e])=>document.documentElement.style.scrollPaddingTop=(e.target.offsetHeight+12)+'px').observe(document.querySelector('.stickyTop'))</script><style>
 .pref{max-width:720px;margin:auto;color:#57677c;font-size:14px;line-height:1.7;text-align:center;container-type:inline-size}
 .pref p{margin:10px 0 20px}
@@ -142,7 +147,7 @@ document.querySelector('#join').onsubmit=async e=>{
 </script>
 
 
-<div class="cards"><article id="score"></article><section style="margin:0"><header><h2>站上 MA20 的股票占比</h2><small id="coverage"></small></header><div id="bars"></div></section></div>
+<div class="cards"><article id="score"></article><section style="margin:0"><header><h2>宽度明细</h2><small id="coverage"></small></header><div id="bars"></div></section></div>
 <div class="board"><section id="trend"><header><h2>市场趋势</h2><div id="ranges"></div></header><div style="position:relative"><canvas id="plot"></canvas><aside id="tip" hidden></aside></div><canvas id="brush"></canvas><header><small id="span"></small><small>滚轮缩放 · 长按平移 · 点击锁定日期</small></header></section>
 <section id="detail"><header><h2>宽度表　<small id="count"></small></h2><div><button id="filter">宽度 &lt; 200</button> </div></header><div class="scroll"><table><thead></thead><tbody></tbody></table></div></section>
 </div><section id="subscribe" style="text-align:center;scroll-margin-top:16px">
@@ -196,7 +201,13 @@ function summary(j){
  <small>${j?'较前日 '+(diff>0?'+':'')+diff:'首个交易日'}</small></div></div>
  <div class="leaders"><span><b style="margin:0;font-weight:700">最强</b>　${best} <b style="color:#00836b">${Math.max(...a)}%</b></span><span><b style="margin:0;font-weight:700">最弱</b>　${worst} <b style="color:#c43f34">${Math.min(...a)}%</b></span></div>`
  $('#coverage').textContent='有效样本 '+n+' / '+DATA.total
- $('#bars').innerHTML=[x,...a].map((t,k)=>'<span><b>'+t+'%</b>'+'<span style="font-weight:700">'+(k?codes[k-1]:'SPX')+'</span>('+(k?names[k-1]:'整体')+')'+'<div><em style="width:'+t+'%;background:'+(k?t>=50?'#0da38c':'#ea7969':'#246dde')+'"></em></div></span>').join('')
+ const changeMark=(t,k)=>{
+  if(!j)return '<i class="move" title="暂无上一交易日数据">·</i>'
+  const delta=t-R[j-1][k?k+5:4]
+  const text=R[j-1][0]+' 对比：'+(delta===0?'持平':(delta>0?'增加':'减少')+Math.abs(delta)+' 个百分点')
+  return '<i class="move" title="'+text+'" aria-label="'+text+'" style="color:'+(delta>0?'#008873':delta<0?'#d9493a':'#8994a3')+'">'+(delta>0?'↑':delta<0?'↓':'–')+'</i>'
+ }
+ $('#bars').innerHTML=[x,...a].map((t,k)=>'<span><b>'+t+'%'+changeMark(t,k)+'</b>'+'<span style="font-weight:700">'+(k?codes[k-1]:'SPX')+'</span>('+(k?names[k-1]:'整体')+')'+'<div><em style="width:'+t+'%;background:'+(k?t>=50?'#0da38c':'#ea7969':'#246dde')+'"></em></div></span>').join('')
 }
 const headers=['日期','SPX',...names,'宽度','样本']
 const tags=['','#64748b','#e879f9','#fb923c','#facc15','#ef4444','#60a5fa','#34d399','#a8a29e','#fda4af','#c084fc','#818cf8','#a78bfa','']
