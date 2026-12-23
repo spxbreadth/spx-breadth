@@ -64,15 +64,33 @@ document.querySelector('#dismiss').onclick=()=>subDialog.close()
 document.querySelector('#join').onsubmit=async e=>{
  e.preventDefault()
  const f=e.target,btn=f.querySelector('button'),msg=document.querySelector(f.id==='join'?'#response':'#bottomResponse')
+ if(btn.disabled)return
+ const input=f.elements.email
  btn.disabled=true
+ input.readOnly=true
+ msg.style.lineHeight='1.7'
  msg.textContent='正在提交…'
+ let timer
  try{
-  const r=await fetch('https://spx-daily-signup.nanjixing8119.workers.dev/join',{method:'POST',body:f.elements.email.value.trim(),credentials:'omit'})
-  if(!r.ok)throw Error()
-  msg.textContent='申请已收到。请在 24 小时内查收邮件并确认订阅，确认后将收到最新一期日报。已订阅的邮箱无需再次确认。'
-  f.reset()
- }catch{msg.textContent='暂时无法提交，请检查邮箱或稍后重试。'}
- finally{btn.disabled=false}
+  const r=await fetch('https://spx-daily-signup.nanjixing8119.workers.dev/join',{method:'POST',body:input.value.trim(),credentials:'omit',signal:AbortSignal.timeout(20000)})
+  if(r.status===429){msg.textContent='申请过于频繁，请稍后再试。';return}
+  if(r.status===400){msg.textContent='请检查邮箱地址是否正确。';return}
+  const state=await r.text()
+  if(!r.ok||!['OK','DEFERRED'].includes(state))throw Error()
+  msg.textContent=(state==='DEFERRED'?'申请已排队，发送可能延迟。':'申请已收到。')+'未订阅的用户请在首次申请后 24 小时内打开确认邮件，点击链接并在页面确认。没收到？请检查垃圾邮件箱，60 秒后可重试，最多补发 2 次。已订阅的邮箱不会重复收到确认信。'
+  const until=Date.now()+60000
+  const tick=()=>{
+   const left=Math.ceil((until-Date.now())/1000)
+   if(left>0){btn.textContent=left+' 秒后可重发';return}
+   clearInterval(timer)
+   btn.disabled=false
+   btn.textContent='重新发送确认邮件'
+  }
+  timer=setInterval(tick,1000)
+  tick()
+  input.oninput=()=>{clearInterval(timer);btn.disabled=false;btn.textContent='发送确认邮件';msg.textContent='';input.oninput=null}
+ }catch{msg.textContent='暂时无法确认提交结果，请检查邮箱和网络后重试。'}
+ finally{input.readOnly=false;if(!timer)btn.disabled=false}
 }
 </script>
 
