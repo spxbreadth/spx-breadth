@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://spx-daily-signup.nanjixing8119.workers.dev"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v2.0 · SPY 市场宽度</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;background:#f3f6fa;color:#142b42;font:14px "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1440px;margin:auto;padding:22px 3%}header,nav,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:17px}small,footer,#note{color:#65788c;font-size:12px}button,input{background:white;color:inherit;border:1px solid #dce4ec;border-radius:7px;padding:7px 11px;cursor:pointer;font:inherit}button:hover,button.on{background:#145cbe;color:white}section,article{background:white;border:1px solid #dfe7ef;border-radius:15px;padding:20px}section,nav,.cards{margin-top:16px}.cards{display:grid;grid-template-columns:1fr 2fr;gap:16px}article{background:#102e4b;color:white}article small{color:#bcd1e6}strong{font-size:46px;letter-spacing:-2px}article p{margin-top:12px;line-height:1.6}#bars{display:grid;grid-template-columns:repeat(3,1fr);gap:13px 26px;margin-top:17px}#bars div{background:#edf2f6;border-radius:4px;height:5px;margin-top:5px}em{display:block;height:100%;border-radius:4px}b{float:right}.scroll{overflow:auto;max-height:520px;margin-top:16px}table{border-spacing:2px;width:100%;text-align:center;white-space:nowrap;font-size:13px}td,th{padding:7px 5px;border-radius:3px}th,td:first-child{position:sticky;background:#f0f5fa}th{top:0;z-index:2}td:first-child{left:0}th:first-child{left:0;z-index:3}tr{cursor:pointer}tr:hover{outline:2px solid #2676de}canvas{width:100%;display:block;cursor:crosshair}#brush{touch-action:none;cursor:ew-resize}footer{line-height:2;padding:16px 2px}#read{margin:14px 0 0;color:#21548c;font-weight:600}#logo{display:inline-flex;align-items:end;gap:3px;margin-right:10px}#logo span{width:6px;background:#1674d8;border-radius:2px}#logo span:last-child{background:#10aa93}
+*{box-sizing:border-box}body{margin:auto;background:#f3f6fa;color:#142b42;font:14px "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1440px;margin:auto;padding:22px 3%}header,nav,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:17px}small,footer,#note{color:#65788c;font-size:12px}button,input{background:white;color:inherit;border:1px solid #dce4ec;border-radius:7px;padding:7px 11px;cursor:pointer;font:inherit}button:hover,button.on{background:#145cbe;color:white}section,article{background:white;border:1px solid #dfe7ef;border-radius:15px;padding:20px}section,nav,.cards{margin-top:16px}.cards{display:grid;grid-template-columns:1fr 2fr;gap:16px}article{background:#102e4b;color:white}article small{color:#bcd1e6}strong{font-size:46px;letter-spacing:-2px}article p{margin-top:12px;line-height:1.6}#bars{display:grid;grid-template-columns:repeat(3,1fr);gap:13px 26px;margin-top:17px}#bars div{background:#edf2f6;border-radius:4px;height:5px;margin-top:5px}em{display:block;height:100%;border-radius:4px}b{float:right}.scroll{overflow:auto;max-height:520px;margin-top:16px}table{border-spacing:2px;width:100%;text-align:center;white-space:nowrap;font-size:13px}td,th{padding:7px 5px;border-radius:3px}th,td:first-child{position:sticky;background:#f0f5fa}th{top:0;z-index:2}td:first-child{left:0}th:first-child{left:0;z-index:3}tr{cursor:pointer}tr:hover{outline:2px solid #2676de}canvas{width:100%;display:block;cursor:crosshair}#brush{touch-action:none;cursor:ew-resize}footer{line-height:2;padding:16px 2px}#logo{display:inline-flex;align-items:end;gap:3px;margin-right:10px}#logo span{width:6px;background:#1674d8;border-radius:2px}#logo span:last-child{background:#10aa93}
 @media(max-width:820px){.cards{grid-template-columns:1fr}#bars{grid-template-columns:1fr 1fr}section,article{padding:14px}main{padding:14px 2%}button{padding:6px 8px}}
 
 body{background:#fafafa;color:#19191c;font-family:Arial,"Microsoft YaHei",sans-serif}
@@ -13,7 +13,7 @@ button.on,button:hover{background:#171717;border-color:#171717}
 .board,.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .board section{min-width:0;overflow:hidden}
 #ranges{display:flex;gap:8px;width:100%;margin-top:19px}
-#read{font-size:12px;font-weight:400;color:#63636d;height:20px}
+
 #detail{padding:24px 0 18px}
 #detail header{padding:0 18px 0 24px;height:32px}
 .scroll{height:740px;max-height:none;margin-top:17px;scrollbar-width:thin;scrollbar-color:#8299b7 #edf2f8}
@@ -27,7 +27,7 @@ td:last-child span{display:inline-block;width:70%;height:16px;vertical-align:mid
 tr:hover{outline:1px solid #6796dc;outline-offset:-1px}
 
 @media(max-width:1180px){.board,.cards{grid-template-columns:1fr}main{padding:14px}.scroll{height:600px}}
-@media(max-width:650px){main{padding:8px}section,article{padding:14px}#detail header{padding:0 10px}#ranges{gap:5px}#read{font-size:10px}}
+@media(max-width:650px){main{padding:8px}section,article{padding:14px}#detail header{padding:0 10px}#ranges{gap:5px}}
 
 #score{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .meter,.leaders{display:flex;align-items:center;justify-content:space-around}
@@ -142,7 +142,7 @@ document.querySelector('#join').onsubmit=async e=>{
 
 
 <div class="cards"><section style="margin:0"><header><h2>站上 MA20 的股票占比</h2><small id="coverage"></small></header><div id="bars"></div></section><article id="score"></article></div>
-<div class="board"><section id="trend"><header><h2>市场趋势</h2><div id="ranges"></div></header><p id="read"></p><div style="position:relative"><canvas id="plot"></canvas><aside id="tip" hidden></aside></div><canvas id="brush"></canvas><header><small id="span"></small><small>滚轮缩放 · 长按平移 · 点击锁定日期</small></header></section>
+<div class="board"><section id="trend"><header><h2>市场趋势</h2><div id="ranges"></div></header><div style="position:relative"><canvas id="plot"></canvas><aside id="tip" hidden></aside></div><canvas id="brush"></canvas><header><small id="span"></small><small>滚轮缩放 · 长按平移 · 点击锁定日期</small></header></section>
 <section id="detail"><header><h2>宽度表　<small id="count"></small></h2><div><button id="filter">宽度 &lt; 200</button> </div></header><div class="scroll"><table><thead></thead><tbody></tbody></table></div></section>
 </div><section id="subscribe" style="text-align:center;scroll-margin-top:16px">
 <h2>订阅 SPY 市场宽度日报</h2>
@@ -196,7 +196,6 @@ function summary(j){
  <div class="leaders"><span><b style="margin:0;font-weight:700">最强</b>　${best} <b style="color:#00836b">${Math.max(...a)}%</b></span><span><b style="margin:0;font-weight:700">最弱</b>　${worst} <b style="color:#c43f34">${Math.min(...a)}%</b></span></div>`
  $('#coverage').textContent='有效样本 '+n+' / '+DATA.total
  $('#bars').innerHTML=[x,...a].map((t,k)=>'<span><b>'+t+'%</b>'+'<span style="font-weight:700">'+(k?codes[k-1]:'SPX')+'</span>('+(k?names[k-1]:'整体')+')'+'<div><em style="width:'+t+'%;background:'+(k?t>=50?'#0da38c':'#ea7969':'#246dde')+'"></em></div></span>').join('')
- $('#read').textContent=d+'　宽度 '+v+'　SPY $'+p.toFixed(2)+'　成交量 '+(vol/10000).toFixed(1)+' 万股'
 }
 const headers=['日期','SPX',...names,'宽度','样本']
 const tags=['','#64748b','#e879f9','#fb923c','#facc15','#ef4444','#60a5fa','#34d399','#a8a29e','#fda4af','#c084fc','#818cf8','#a78bfa','']
