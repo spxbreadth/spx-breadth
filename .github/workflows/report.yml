@@ -24,7 +24,6 @@ jobs:
           PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           ENDPOINT: ${{ secrets.SUBSCRIPTION_ENDPOINT }}
           LIST_KEY: ${{ secrets.SUBSCRIPTION_KEY }}
-          PRIMARY: ${{ secrets.REPORT_RECIPIENT }}
         run: |
           python - <<'PY'
           import sys
@@ -74,10 +73,8 @@ jobs:
               smtp.login(env['USERNAME'],env['PASSWORD'])
               if send:
                   title=f'SPY 市场宽度日报 | {d} · {v} 分'
-                  mail(env['PRIMARY'],title,body)
                   failures=0
                   for member in json.loads(post('list')):
-                      if member['email'].lower()==env['PRIMARY'].lower():continue
                       try:
                           mail(member['email'],title,body+chr(10)*2+'退订日报 '+base+'/unsubscribe?id='+member['cancel'])
                       except smtplib.SMTPRecipientsRefused:
