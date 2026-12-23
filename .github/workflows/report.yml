@@ -62,11 +62,12 @@ jobs:
               req=urllib.request.Request(base+'/internal/'+path,data=value.encode(),headers={'User-Agent':'SPY-Daily-Delivery/1.0','Authorization':'Bearer '+env['LIST_KEY']})
               with urllib.request.urlopen(req,timeout=20) as resp:return resp.read()
           if env.get('GITHUB_EVENT_NAME')=='workflow_dispatch':
-              assert all(isinstance(json.loads(post(k)),list) for k in ('list','queue'))
+              assert all(isinstance(json.loads(post(k)),list) for k in ('list','queue','welcome'))
               print('Subscriber storage OK')
           confirm=env.get('GITHUB_EVENT_NAME') in ('schedule','workflow_dispatch')
           queue=json.loads(post('queue')) if confirm else []
-          if confirm and not queue:
+          welcome=json.loads(post('welcome')) if confirm else []
+          if confirm and not queue and not welcome:
               print('No pending confirmation requests')
               raise SystemExit()
           with smtplib.SMTP_SSL('smtp.gmail.com',465,timeout=25,context=ssl.create_default_context()) as smtp:
@@ -82,12 +83,19 @@ jobs:
                       except smtplib.SMTPRecipientsRefused:
                           failures+=1
                   if failures:raise RuntimeError('Delivery rejected for one or more recipients')
+              for member in welcome:
+                  link=base+'/unsubscribe?id='+member['cancel']
+                  intro='订阅成功，欢迎阅读最新一期 SPY 市场宽度日报。美股交易日次日北京时间 07:30 开始校验，完成后发送。休市日不重复发送。'
+                  try:
+                      mail(member['email'],f'订阅成功 | SPY 市场宽度日报 · {d}',intro+chr(10)*2+body+chr(10)*2+'退订日报 '+link)
+                      post('delivered',member['cancel'])
+                  except smtplib.SMTPRecipientsRefused:
+                      print('Welcome delivery rejected')
               for item in queue:
                   try:
-                      mail(item['email'],'确认订阅 SPY 市场宽度日报','请在 24 小时内打开以下链接并确认订阅。如非本人申请，请忽略此邮件。'+chr(10)*2+base+'/confirm?id='+item['code'])
+                      mail(item['email'],'确认订阅 SPY 市场宽度日报','请在 24 小时内打开以下链接并确认订阅，确认后将收到最新一期市场宽度日报。如非本人申请，请忽略此邮件。'+chr(10)*2+base+'/confirm?id='+item['code'])
                       post('sent',item['code'])
                       print('Confirmation accepted by SMTP')
                   except smtplib.SMTPRecipientsRefused:
                       print('Confirmation rejected by SMTP')
-                      raise
           PY
