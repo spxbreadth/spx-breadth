@@ -6,6 +6,10 @@ on:
     - cron: '9,24,39,54 * * * *'
   workflow_dispatch:
     inputs:
+      stats:
+        description: Send private subscription summary to the configured owner
+        type: boolean
+        default: false
       preview:
         description: Send one copy to the configured owner only
         type: boolean
@@ -32,6 +36,7 @@ jobs:
           JS
       - name: Check mail service and deliver verified report
         env:
+          STATS: ${{ inputs.stats }}
           PREVIEW: ${{ inputs.preview }}
           OWNER: ${{ secrets.REPORT_RECIPIENT }}
           USERNAME: ${{ secrets.GMAIL_USER }}
@@ -132,6 +137,35 @@ jobs:
           def post(path,value=''):
               req=urllib.request.Request(base+'/internal/'+path,data=value.encode(),headers={'User-Agent':'SPY-Daily-Delivery/1.0','Authorization':'Bearer '+env['LIST_KEY']})
               with urllib.request.urlopen(req,timeout=20) as resp:return resp.read()
+          import datetime as dt
+          manual_stats=env.get('GITHUB_EVENT_NAME')=='workflow_dispatch' and env.get('STATS')=='true'
+          def notify_owner(snapshot):
+              zone=dt.timezone(dt.timedelta(hours=8))
+              stamp=dt.datetime.now(zone).strftime('%Y-%m-%d %H:%M')
+              new=snapshot['added']
+              addresses=[a['email'] for a in snapshot['active']]
+              title='SPY 订阅统计' if manual_stats else f'SPY 新增订阅 +{len(new)}'
+              title+=f'｜有效订阅 {len(addresses)} 人'
+              lines=['SPY 市场宽度日报 · 管理员专用',stamp+' 北京时间','',f'有效订阅邮箱　{len(addresses)}',f"待确认邮箱　{snapshot['pending']}"]
+              if new:
+                  lines+=['','新增订阅（北京时间）']
+                  for event in new:
+                      when=dt.datetime.fromtimestamp(event['confirmed']/1000,zone)
+                      lines.append(f"{when:%Y-%m-%d %H:%M:%S}　{event['email']}")
+              lines+=['','当前有效邮箱（按申请时间倒序）']
+              lines.extend(f'{i}. {address}' for i,address in enumerate(addresses,1))
+              lines+=['','此邮件仅供订阅管理，请勿转发。']
+              mail(env['OWNER'],title,chr(10).join(lines))
+              for i in range(0,len(new),10):
+                  post('notified',json.dumps([a['id'] for a in new[i:i+10]]))
+              print('Private subscription summary accepted by SMTP')
+          if not preview and not send:
+              snapshot=json.loads(post('stats'))
+              if manual_stats or snapshot['added']:
+                  with smtplib.SMTP_SSL('smtp.gmail.com',465,timeout=25,context=ssl.create_default_context()) as smtp:
+                      smtp.login(env['USERNAME'],env['PASSWORD'])
+                      notify_owner(snapshot)
+              if manual_stats:raise SystemExit()
           if not preview and env.get('GITHUB_EVENT_NAME')=='workflow_dispatch':
               assert all(isinstance(json.loads(post(k)),list) for k in ('list','queue','welcome'))
               print('Subscriber storage OK')
