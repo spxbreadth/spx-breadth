@@ -187,7 +187,8 @@ jobs:
           confirm=not preview and env.get('GITHUB_EVENT_NAME') in ('schedule','workflow_dispatch')
           queue=json.loads(post('queue')) if confirm else []
           welcome=json.loads(post('welcome')) if confirm else []
-          if confirm and not queue and not welcome:
+          management=json.loads(post('manage-queue')) if confirm else []
+          if confirm and not queue and not welcome and not management:
               print('No pending confirmation requests')
               raise SystemExit()
           if send or welcome or preview:
@@ -219,6 +220,15 @@ jobs:
                   except smtplib.SMTPRecipientsRefused:
                       print('Welcome delivery rejected')
               failed=0
+              for change in management:
+                  link=base+'/preferences?ticket='+change['link']
+                  message=chr(10).join(['你申请了修改市场宽度订阅方式。','','点击以下链接，选择每日市场日报或极值提醒并保存。',link,'','链接有效期为 24 小时，保存后失效。如果不是你本人申请，请忽略这封邮件。'])
+                  try:
+                      mail(change['email'],'修改市场宽度订阅方式',message)
+                  except smtplib.SMTPRecipientsRefused:
+                      failed+=1
+                      continue
+                  post('manage-sent',change['link'])
               for item in queue:
                   import uuid
                   trace=uuid.uuid4().hex[:10]

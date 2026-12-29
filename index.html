@@ -8,10 +8,6 @@
   <title>市场观察系统 v3.0</title>
   <link rel="icon" href="./public/mark.svg">
   <link rel="stylesheet" href="./public/ui.css?v=301">
-  <script src="./data/dashboard.js" defer></script>
-  <script src="./public/ui.js?v=301" defer></script>
-  <script src="./public/ratios.js" defer></script>
-  <script src="./public/market.js?v=301" defer></script>
 </head>
 <body id="overview">
   <header><div class="wrap">
@@ -44,7 +40,7 @@
   </div></header>
   <main class="wrap">
     <div id="message" role="status"></div>
-    <div id="loading">正在读取本地行情…</div>
+    <div id="loading">正在加载行情…</div>
     <iframe id="breadthFrame" title="SPY 市场宽度" hidden></iframe>
     <section id="marketBoard" hidden></section>
     <section id="ratioBoard" class="macroGroup" hidden></section>
@@ -123,5 +119,51 @@
     <div id="feedList"></div>
   </dialog>
   <div id="toast" role="status" hidden></div>
+<script>
+(()=>{
+ const frame=document.getElementById('breadthFrame'),loading=document.getElementById('loading')
+ const tabs=[...document.querySelectorAll('.mainTabs a')]
+ let started=false,ready=false
+ function load(){
+   if(started)return
+   started=true
+   const scripts=['./data/dashboard.js', './public/ui.js?v=301', './public/ratios.js?v=302', './public/market.js?v=301']
+   function next(){
+     const src=scripts.shift()
+     const s=document.createElement('script')
+     s.async=false;s.src=src
+     s.onerror=()=>{loading.textContent='行情加载失败，请刷新重试。'}
+     if(scripts.length)s.onload=next
+     else s.onload=()=>{ready=true;window.removeEventListener('hashchange',route)}
+     document.head.append(s)
+   }
+   next()
+ }
+ function route(){
+   if(ready)return
+   const breadth=!location.hash||location.hash==='#breadth'
+   document.body.classList.toggle('breadthOpen',breadth)
+   frame.hidden=!breadth;loading.hidden=breadth
+   for(const a of tabs){
+     if(a.hash===(breadth?'#breadth':location.hash))a.setAttribute('aria-current','page')
+     else a.removeAttribute('aria-current')
+   }
+   if(breadth){
+     if(!frame.hasAttribute('src'))frame.src='./breadth.html'
+   }else load()
+ }
+ window.addEventListener('message',e=>{
+   if(ready||e.source!==frame.contentWindow)return
+   if(e.data?.type==='breadth-size'&&Number.isFinite(e.data.height)&&e.data.height>0&&e.data.height<30000)frame.style.height=Math.ceil(e.data.height)+'px'
+   if(e.data?.type==='breadth-dialog'){
+     const r=frame.getBoundingClientRect()
+     frame.contentWindow.postMessage({type:'dialog-area',start:Math.max(0,-r.top),end:Math.min(r.height,innerHeight-r.top)},'*')
+   }
+ })
+ frame.addEventListener('load',load,{once:true})
+ window.addEventListener('hashchange',route)
+ route()
+})()
+</script>
 </body>
 </html>

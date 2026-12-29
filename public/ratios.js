@@ -13,7 +13,14 @@ const name=k=>specs[k][prefs.en?1:0],color=k=>specs[k][2];
 const stamp=d=>typeof d==='number'?d:Date.parse(d);
 const frame=$('breadthFrame');
 window.addEventListener('message',e=>{
- if(e.source!==frame.contentWindow||e.data?.type!=='breadth-size')return;
+ if(e.source!==frame.contentWindow)return;
+ if(e.data?.type==='breadth-dialog'){
+   const r=frame.getBoundingClientRect();
+   const start=Math.max(0,-r.top),end=Math.min(r.height,innerHeight-r.top);
+   frame.contentWindow.postMessage({type:'dialog-area',start,end},'*');
+   return;
+ }
+ if(e.data?.type!=='breadth-size')return;
  const h=e.data.height;
  if(Number.isFinite(h)&&h>0&&h<30000)frame.style.height=Math.ceil(h)+'px';
 });
