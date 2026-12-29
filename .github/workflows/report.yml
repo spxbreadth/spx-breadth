@@ -27,6 +27,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Select standalone breadth page in this runner only
+        run: |
+          if test -f breadth.html; then cp breadth.html index.html; fi
       - name: Prepare isolated chart renderer
         run: |
           npm install --prefix "$RUNNER_TEMP/charts" --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
