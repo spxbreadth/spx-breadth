@@ -187,7 +187,7 @@ const matchesWidth=v=>mode==='all'||widthBand(v)===mode
 const clamp=(n,l,h)=>Math.max(l,Math.min(n,h))
 const ink=v=>v>=60?'5,150,105':v>=40?'217,119,6':'220,38,38'
 const color=v=>'rgba('+ink(v)+','+(.09+Math.abs(v-50)*.005)+')'
-$('#meta').textContent='行情截至 '+R[N][0]+' · '+R.length+' 个交易日 · 同步于 12-23 14:12（北京时间）'
+$('#meta').textContent='行情截至 '+R[N][0]+' · '+R.length+' 个交易日 · 同步于 12-29 14:47（北京时间）'
 $('#date').min=R[0][0];$('#date').max=R[N][0]
 function dialPoint(value,r){
  const angle=Math.PI*value/1100
