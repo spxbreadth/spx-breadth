@@ -463,8 +463,8 @@ h2{font-size:18px;letter-spacing:-.5px}
 .mwHead input,.mwHead select{font:inherit;background:var(--bg);color:var(--ink);padding:7px 12px;border:1px solid var(--line);border-radius:18px;width:195px}
 .mwScroll{overflow:auto;max-height:calc(100vh - 265px);min-height:230px;border-block:1px solid var(--line)}
 @font-face{font-family:Oswald;src:url('./Oswald.ttf') format('truetype');font-weight:200 700;font-display:swap}
-#marketBoard{--sheet:#fff;--zero:#f3f3f3;--sheetText:#000;--sheetNeg:#e00;--head:#d9d9d9}
-.dark #marketBoard{--sheet:#171717;--zero:#272727;--sheetText:#fafafa;--sheetNeg:#ff8686;--head:#353535}
+#marketBoard{--sheet:#fff;--zero:#f3f3f3;--sheetText:#000;--sheetNeg:#860e16;--head:#d9d9d9}
+.dark #marketBoard{--sheet:#171717;--zero:#272727;--sheetText:#fafafa;--sheetNeg:#ffbabb;--head:#353535}
 #marketBoard table{border-spacing:0;border-collapse:separate;white-space:nowrap;font:400 14px/1.2 Oswald,sans-serif;font-variant-numeric:tabular-nums;width:100%;color:var(--sheetText)}
 #marketBoard :is(td,th){text-align:right;padding:4px 5px;height:29px;background:var(--sheet)}
 #marketBoard td[style]{background:color-mix(in srgb,var(--tone) var(--level),var(--base))}
@@ -501,3 +501,6 @@ h2{font-size:18px;letter-spacing:-.5px}
 .dark #breadthFrame{filter:invert(1) hue-rotate(180deg)}
 @media(max-width:1150px){.bar .mainTabs{order:5;width:100%;margin:0;justify-content:center}.bar{height:auto;flex-wrap:wrap;padding-block:8px}}
 @media(max-width:640px){.bar .mainTabs{justify-content:start}.versionTag{font-size:10px;padding:1px 3px}}
+
+#marketBoard td[style*="--loss:"]{background:color-mix(in srgb,#911625 var(--loss),#c32b32)}
+#marketBoard td[style*="--loss:"] .down{color:#fff}

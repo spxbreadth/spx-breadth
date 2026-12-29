@@ -7,11 +7,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>市场观察系统 v3.0</title>
   <link rel="icon" href="./public/mark.svg">
-  <link rel="stylesheet" href="./public/ui.css">
+  <link rel="stylesheet" href="./public/ui.css?v=301">
   <script src="./data/dashboard.js" defer></script>
-  <script src="./public/ui.js" defer></script>
+  <script src="./public/ui.js?v=301" defer></script>
   <script src="./public/ratios.js" defer></script>
-  <script src="./public/market.js" defer></script>
+  <script src="./public/market.js?v=301" defer></script>
 </head>
 <body id="overview">
   <header><div class="wrap">
@@ -115,16 +115,12 @@
       </div>
       <section class="macroGroup" data-group="rates"></section>
       <section class="macroGroup" data-group="assets"></section>
-      <footer><span>日线按美股交易日显示，月度市盈率为估算值。行情可能延迟，仅供研究。</span><button id="details">数据来源与计算说明 ↗</button></footer>
+      <footer><span>日线按美股交易日显示，月度市盈率为估算值。行情可能延迟，仅供研究。</span></footer>
     </div>
   </main>
   <dialog id="sources">
-    <div class="row"><h2>数据来源与计算说明</h2><button id="close" class="push square" aria-label="关闭">×</button></div>
+    <div class="row"><h2>数据更新时间</h2><button id="close" class="push square" aria-label="关闭">×</button></div>
     <div id="feedList"></div>
-    <p>页面读取已生成的本地快照，无需联网。刷新按钮只重新读取快照。日期为交易日或估值月份，检查时间按本机时区显示。</p>
-    <p>2021 年 2 月起使用 CNN 日度情绪指数，最新一期用七个分项等权计算并与公布值核对。此前为独立历史档案，统计口径可能不同。情绪分界为 25、45、55 和 75 分。</p>
-    <p>股价使用未作分红再投资调整的收盘价。回撤基于含当日在内的 252 个交易日最高收盘价。均线采用 200 日或 200 周指数移动平均。</p>
-    <p>波动率为 Cboe 日收盘值，红色竖带表示当日达到所设阈值。历史分位为不超过当前值的样本占比。指数日频使用雪球蛋卷 PE-TTM、PB 和其公布的历史分位，2022 年 5 月起由 DJEVA 日度存档补齐。更早仅有周度 PE，不补造日值。指数均值、上下参考线按近十年周数据计算，ETF 参考使用 World PE Ratio 月度估值，分位按最近 120 个月计算，不提供 PB。五档分界为 10%、30%、70% 和 90%。</p>
   </dialog>
   <div id="toast" role="status" hidden></div>
 </body>

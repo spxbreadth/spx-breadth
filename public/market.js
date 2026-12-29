@@ -27,6 +27,7 @@ function openMarket(){
    if(v==null||typeof v!=='number'||k==='price')return '';
    const score=ratings.includes(k);
    const amount=score?(v-69)/(peak-69):Math.abs(v)/30;
+   if(!score && v<=-15)return ' style="--loss:'+Math.min(100,(-v-15)*100/15).toFixed(2)+'%"';
    const color=score?'#ff6d01':v<0?'#ea4335':'#57bb8a';
    return ' style="--tone:'+color+';--level:'+Math.min(100,Math.max(0,amount*100)).toFixed(2)+'%;--base:var(--'+(score?'sheet':'zero')+')"';
  }
