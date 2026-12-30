@@ -35,7 +35,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/charts" --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
           cat > "$RUNNER_TEMP/charts/render.cjs" <<'JS'
           const pw=require('playwright-core'),fs=require('fs'),url=require('url'),path=require('path');
-          (async()=>{let b=await pw.chromium.launch({channel:'chrome',args:['--disable-background-networking']});try{let p=await b.newPage({viewport:{width:1440,height:1100},deviceScaleFactor:2});await p.route(/^https?:/,r=>r.abort());await p.goto(url.pathToFileURL(path.resolve('index.html')).href);await p.mouse.move(0,0);await p.evaluate(()=>{document.querySelector('#trend').style.width='688px';document.querySelector('#detail').style.visibility='hidden';document.querySelector('#plot').style.width='634px';draw()});for(let [id,file] of [['#plot','trend'],['.meter svg','dial']])await p.locator(id).screenshot({path:file+'.png'})}finally{await b.close()}})()
+          (async()=>{let b=await pw.chromium.launch({channel:'chrome',args:['--disable-background-networking']});try{let p=await b.newPage({viewport:{width:1440,height:1100},deviceScaleFactor:2});await p.route(/^https?:/,r=>r.abort());await p.goto(url.pathToFileURL(path.resolve('index.html')).href);await p.mouse.move(0,0);await p.evaluate(()=>{document.querySelector('#trend').style.width='688px';document.querySelector('#detail').style.visibility='hidden';document.querySelector('#plot').style.width='634px';draw()});await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});for(let [id,file] of [['#plot','trend'],['.meter svg','dial']]){const png=await p.locator(id).screenshot({path:file+'.png',animations:'disabled'});if(png.length<(file==='dial'?5000:20000))throw Error('Empty chart: '+file)}}finally{await b.close()}})()
           JS
       - name: Check mail service and deliver verified report
         env:
@@ -72,12 +72,15 @@ jobs:
           def table(inner,style=''):
            return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;{style}">{inner}</table>'
           def bar(name,num,i):
-           col='#2971df' if i==0 else '#07a18d' if num>=50 else '#f77b68'
-           label=table(f'<tr><td>{name}</td><td align="right"><b>{num}%</b></td></tr>','font-size:14px;color:#172b42')
-           meter=table(f'<tr><td width="{num}%" bgcolor="{col}" height="6" style="font-size:1px!important;line-height:6px;border-radius:6px">&nbsp;</td><td></td></tr>','background:#edf2f7;margin-top:7px')
-           return f'<td class="bar" width="33.33%" style="padding:9px 10px">{label}{meter}</td>'
-          bars=[bar(name,num,i) for i,(name,num) in enumerate(zip(['SPX 整体']+names,[x]+z))]
-          bars=table(''.join('<tr>'+''.join(bars[i:i+3])+'</tr>' for i in range(0,12,3)))
+           col='#246fea' if i==0 else '#08a38c' if num>=50 else '#f57865'
+           old=prev[4] if not i else prev[5+i]
+           arrow,ink=('↑','#008b78') if num>old else ('↓','#db453b') if num<old else ('–','#8594a6')
+           label=f'<b>{codes[i]}</b><span class="sector">({name})</span>'
+           row=table(f'<tr><td>{label}</td><td align="right" style="white-space:nowrap"><b>{num}% <span style="color:{ink}">{arrow}</span></b></td></tr>','font-size:13px;color:#15263c')
+           fill=f'<div style="background:{col};width:{num}%;height:5px;line-height:5px;font-size:1px;border-radius:5px">&nbsp;</div>'
+           return f'<td class="bar" width="33.33%" style="padding:9px 6px">{row}<div style="margin-top:5px;background:#ecf1f6;border-radius:5px">{fill}</div></td>'
+          bars=[bar(name,num,i) for i,(name,num) in enumerate(zip(['整体']+names,[x]+z))]
+          bars=table(''.join('<tr>'+''.join(bars[i:i+3])+'</tr>' for i in range(0,12,3)),'table-layout:fixed')
           def card(name,note,body):
            title=table(f'<tr><td style="font-size:18px;font-weight:bold">{name}</td><td align="right" style="font-size:12px;color:#63758b">{note}</td></tr>')
            return f'<div class="card" style="padding:21px 22px;background:white;border:1px solid #e1e7ef;border-radius:14px;margin-top:12px">{title}<div style="height:13px"></div>{body}</div>'
@@ -91,7 +94,7 @@ jobs:
           trend+='<div style="font-size:12px;color:#57697e;margin-top:14px"><b style="color:#4263de">━ 宽度</b>　<b style="color:#15191e">━ SPY</b>　<span style="color:#d33b36">● 低于 210</span>　<span style="color:#159359">● 高于 800</span></div><img src="cid:trend@spy" width="634" style="width:100%;display:block" alt="近一年宽度、SPY 价格与成交量、行业热力图">'
           subject=f'SPY 市场宽度日报｜{d} · {v} 分（{delta:+d}）'
           html=f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{subject}</title>
-          <style>@media(max-width:560px){{.card{{padding:15px 9px!important}}.bar{{padding:7px 3px!important}}td{{font-size:12px}}.strip td{{font-size:9px!important}}.bar td{{font-size:11px!important}}}}</style>
+          <style>@media(max-width:560px){{.card{{padding:15px 9px!important}}.bar{{padding:7px 3px!important}}td{{font-size:12px}}.strip td{{font-size:9px!important}}.bar td{{font-size:11px!important;vertical-align:top}}.sector{{display:block;font-size:10px;color:#52637a}}}}</style>
           <body style="margin:0;background:#f3f6fa;color:#15263c;font:15px Arial,'Microsoft YaHei',sans-serif"><div style="max-width:680px;margin:auto;padding:16px 7px">
           <div style="background:#102d4b;border-radius:15px;color:white;padding:24px"><div style="font-size:13px;letter-spacing:1px;color:#a9dada">美股收盘　/　{d}</div><div style="font-size:25px;font-weight:bold;margin:9px 0">SPY 市场宽度日报</div><div style="line-height:1.7;color:#e1effb">宽度{(f'回升 {delta} 分至' if delta>0 else f'下降 {-delta} 分至' if delta<0 else '持平于')} <b>{v}</b> 分，{sum(t>=50 for t in z)} 个行业中至少一半股票站上 MA20。</div></div>
           {card('行业宽度',d,gauge)}
@@ -128,9 +131,13 @@ jobs:
                   content=html.replace('__UNSUB__',footer)
                   if title.startswith('订阅成功'):
                       content=content.replace('美股收盘　/','订阅成功 · 最新一期　/')
-                  msg.add_alternative(content,subtype='html')
+                  if set(images)!={'dial','trend'}:raise ValueError('Missing report charts')
+                  ids={key:make_msgid(domain='spxbreadth.github.io') for key in images}
+                  for key,cid in ids.items():
+                      content=content.replace('cid:'+key+'@spy','cid:'+cid[1:-1])
+                  msg.add_alternative(content,subtype='html',cte='base64')
                   for key,blob in images.items():
-                      msg.get_payload()[1].add_related(blob,maintype='image',subtype='png',cid='<'+key+'@spy>',disposition='inline')
+                      msg.get_payload()[1].add_related(blob,maintype='image',subtype='png',cid=ids[key],disposition='inline')
               if smtp.send_message(msg):raise RuntimeError('Rejected')
           body=f"""美股交易日 {d}
 
